@@ -361,3 +361,202 @@ Arquitetura enterprise aumenta a necessidade de formalização porque o ambiente
 
 ### Questionário 
 
+
+## Design Patterns
+### Design Patterns
+Design patterns são soluções recorrentes e nomeadas para problemas que aparecem repetidamente no desenvolvimento de sistemas. Eles não surgem como teoria abstrata, mas como consolidação de práticas que muitas pessoas já aplicaram diante de dificuldades semelhantes. O valor do pattern está em evitar que cada equipe precise reinventar a solução do zero sempre que o mesmo tipo de problema reaparece. Nomear essa solução também permite discutir arquitetura com mais precisão e menos ambiguidade.
+
+- solução comuns para diversos tipos de problemas
+
+
+### N tier e N layered architecture
+- Arquitetura baseada em camadas (presentation, application, Data)
+
+
+
+### Multi tenant architecture
+#### Multi-tenant como modelo de atendimento a múltiplas empresas
+Arquitetura multi-tenant permite que um único sistema atenda várias organizações diferentes sem exigir um deployment separado para cada uma. Cada organização funciona como um tenant, isto é, um inquilino lógico dentro da mesma aplicação. Esse modelo é comum em SaaS porque reduz esforço de manutenção e centraliza evolução do produto. Ele pode coexistir com arquitetura em camadas, mas não depende dela para existir.
+
+#### Tenant e tenant ID
+Tenant é a organização cliente que usa o sistema compartilhado, como a empresa 1 e a empresa 2 no exemplo do sistema de gestão financeira. O tenant ID é o identificador que permite ao sistema saber qual empresa está executando uma operação, acessando dados ou gerando transações. Esse identificador precisa acompanhar o fluxo da requisição para que leitura e escrita sejam direcionadas ao espaço correto. Sem essa identificação, o sistema perde a capacidade de separar dados entre clientes.
+
+#### Fluxo de identificação na aplicação
+Retomando o cenário das empresas usando a mesma aplicação, ambas entram pela camada de Presentation já conhecida, mas agora cada requisição carrega o tenant ID correspondente. A aplicação usa esse valor para decidir onde persistir e de onde consultar os dados. O ponto central não é a interface em si, e sim o roteamento correto da operação com base no tenant. Multi-tenant, portanto, depende de identificação consistente antes da persistência.
+
+#### Segregação por banco de dados
+A separação por banco cria um banco distinto para cada tenant, mesmo que a aplicação continue sendo única. Quando o sistema recebe `tenant_id = 1`, grava e consulta no banco da empresa 1; com `tenant_id = 2`, usa o banco da empresa 2. Essa estratégia aumenta o isolamento e facilita atender exigências de governança ou clientes com perfil mais sensível. Em troca, tende a elevar custo operacional, provisionamento e administração de múltiplos bancos.
+
+#### Segregação por tabelas
+A separação por tabelas mantém a mesma aplicação e o mesmo ambiente de dados, mas cria estruturas distintas para cada tenant, como `produto_1` e `produto_2`. Cada tabela armazena apenas os registros de uma empresa específica, o que preserva a separação sem exigir um banco por cliente. Essa abordagem fica entre o isolamento forte do banco dedicado e o compartilhamento mais intenso da tabela única. O custo é o aumento de complexidade estrutural à medida que o número de tenants cresce.
+
+#### Segregação por chave de tenant
+A separação por chave usa uma tabela compartilhada, como `produtos`, contendo também o identificador do tenant em cada registro. Nesse modelo, a consulta precisa sempre filtrar pelo tenant correto, por exemplo `select * from produtos where tenant_id = 1`. Essa costuma ser uma estratégia eficiente quando há muitos clientes de porte parecido, porque simplifica a estrutura física e concentra os dados em menos objetos. O risco principal é depender fortemente da disciplina de filtragem e modelagem para impedir vazamento entre tenants.
+
+#### Critérios de escolha
+A melhor estratégia depende de volume de dados, perfil de acesso, tamanho dos clientes e exigências regulatórias. Se mil empresas têm comportamento semelhante, a segregação por chave pode funcionar muito bem porque permite escalar aplicação e banco de forma compartilhada. Quando um cliente tem tráfego desproporcional ou requisitos específicos, o custo de isolá-lo passa a ser justificável. A decisão continua sendo um trade-off contextual, como já estabelecido anteriormente.
+
+#### Isolamento especial para clientes grandes ou regulados
+Retomando o exemplo, se um cliente como a Coca-Cola entrar na plataforma, ele pode gerar tráfego suficiente para degradar a experiência dos demais tenants. Além disso, esse cliente pode exigir que seus dados não coexistam com dados de outras empresas por razões de governança ou regulamentação. Nesse caso, faz sentido desviar esse tenant para um banco dedicado ou até para um deployment totalmente isolado. O sistema deixa de aplicar uma regra única para todos e passa a combinar estratégias conforme o peso e a restrição de cada cliente.
+
+#### Combinação de estratégias na prática
+Multi-tenant não obriga uniformidade absoluta entre todos os clientes. É válido manter a maioria dos tenants em tabela compartilhada com `tenant_id` e, ao mesmo tempo, reservar banco ou ambiente isolado para casos excepcionais. Essa combinação preserva eficiência para a massa de clientes menores e isolamento reforçado para tenants críticos. O desenho correto nasce do contexto do negócio, não de uma regra fixa.
+
+
+
+### Stateless vs Stateful
+- stateless: sem armazenar estado
+- stateful: armazena estado
+
+
+### Serverless
+Serverless leva ao extremo a ideia de pagar apenas pela demanda real. Em vez de manter uma máquina ligada continuamente para garantir disponibilidade, a cobrança acontece quando há tráfego, execução, leitura, gravação ou armazenamento efetivamente consumidos. Isso resolve o problema do servidor sempre ligado em períodos ociosos, como durante a madrugada, sem deixar a aplicação indisponível caso alguém acesse fora do horário esperado. O ganho principal não é “não ter servidor”, mas trocar custo fixo de capacidade provisionada por custo variável de uso.
+
+
+
+### Microsservicos
+Microserviços organizam o sistema como um conjunto de serviços com responsabilidades específicas, em vez de concentrar tudo em uma única aplicação. O ganho principal não está apenas na divisão técnica, mas na capacidade de separar domínios, projetos e ownership dentro da organização. Essa decomposição permite que diferentes partes do sistema evoluam com mais independência. Retomando a ideia de desacoplamento já vista antes, aqui ela deixa de ser apenas interna à aplicação e passa a existir entre serviços distribuídos.
+
+- banco de dados por microsserviço
+- uma alternativa ao acoplamento síncrono e chamar outro serviço diretamente, ele se comunica com outros serviços através de utilização de eventos
+
+
+### CQRS
+- Command Query Responsability Segregation
+- CQRS, Command Query Responsibility Segregation, separa explicitamente o caminho de escrita do caminho de leitura. A parte de comando existe para causar mutação de estado; a parte de consulta existe para recuperar dados. Essa segregação melhora clareza de modelo e pode aumentar performance, porque cada lado passa a ser desenhado para um objetivo diferente, em vez de forçar um único fluxo a servir bem aos dois.
+- Command Stack: local onde contém mudanças de estado
+- Comandos não retornam dados
+- Query stack: área voltada excluisivamente a leitura
+- Banco de dados de escrita separado do banco de leitura
+- CQS, Command Query Separation, é a ideia de que uma operação deve ou executar uma ação ou retornar dados, mas não os dois ao mesmo tempo. CQRS leva essa separação para um nível arquitetural mais alto, organizando a aplicação em fluxos distintos de comando e consulta. A diferença central está no escopo: CQS é um princípio mais localizado, enquanto CQRS estrutura partes inteiras do sistema em torno dessa divisão.
+- O problema maior está na invalidação do cache
+
+### Entendendo cache
+- Uma aplicação com banco de dados demora 900ms para processar uma resposta. Se uma mesma operação é executada, é realizada mais uma chamada para a mesma resposta. 
+#### Cache como reaproveitamento de resultado
+Cache é uma camada que guarda o resultado de uma operação cara para reutilizá-lo em requisições futuras iguais. Ele existe para reduzir latência e evitar trabalho repetido, especialmente quando a aplicação faria nova consulta ao banco e novo processamento para produzir exatamente a mesma resposta. Em vez de recalcular tudo a cada acesso, o sistema tenta reaproveitar um valor já pronto. O ganho aparece quando a mesma leitura se repete com frequência.
+
+#### Fluxo básico de consulta com cache
+O fluxo começa pela requisição chegando à aplicação, que consulta o cache antes de consultar o banco. Se o valor já estiver lá, a resposta volta rapidamente sem executar novamente o processamento pesado nem acessar a persistência principal. Se o valor não estiver disponível, a aplicação segue o caminho normal, busca os dados, processa o resultado e responde ao usuário. Esse encadeamento transforma o cache em uma camada de atalho para leitura.
+
+#### Cache miss
+Cache miss acontece quando a aplicação procura um dado no cache e não o encontra. Nessa situação, o sistema ainda precisa executar o fluxo completo: consultar banco, processar a resposta e só então devolver o resultado. O miss não é erro; ele é o comportamento esperado na primeira execução ou depois que o valor deixou de ser válido. A consequência é maior tempo de resposta naquele acesso específico.
+
+#### Gravação do resultado após o processamento
+Depois de produzir a resposta no fluxo normal, a aplicação grava esse resultado no cache para reutilização posterior. Essa etapa é o que permite que a próxima requisição equivalente seja atendida com muito menos custo. Retomando o cenário da mesma consulta repetida logo em seguida, o primeiro acesso pode levar cerca de 900 ms, mas ele prepara o terreno para os acessos seguintes. Sem essa gravação, toda requisição continuaria pagando o custo completo.
+
+#### Cache hit
+Cache hit acontece quando o dado procurado já está armazenado no cache e pode ser retornado imediatamente. Nesse caso, a aplicação evita nova ida ao banco e evita repetir o processamento pesado que já foi feito antes. O efeito prático é redução de latência para o usuário e redução de carga nos componentes de backend. Quanto maior a repetição de leituras equivalentes, maior tende a ser o benefício.
+
+#### Cache como componente externo de alta velocidade
+Como já visto na externalização de estado, o cache costuma ficar em um componente externo especializado, e não preso à instância da aplicação. É comum usar soluções em memória, como Redis ou Memcached, porque o objetivo é acessar dados com latência muito menor do que a de um banco transacional. Embora seja possível guardar resultados em outras estruturas, o uso de memória é o que normalmente entrega o ganho esperado. A escolha da tecnologia depende do perfil de acesso e do custo operacional aceitável.
+
+#### Redução de carga e relação com leitura
+Lembra da otimização de leitura em CQRS: aqui a ideia é complementar esse caminho reduzindo ainda mais o custo das consultas repetidas. Quando uma resposta pronta é reaproveitada, o banco recebe menos leituras e a aplicação consome menos CPU com processamento redundante. Isso melhora a capacidade do sistema de atender mais requisições com a mesma infraestrutura. O cache, portanto, não acelera apenas uma chamada isolada; ele redistribui carga no sistema inteiro.
+
+#### Consistência de dados e o problema da invalidação
+O principal trade-off do cache aparece quando o dado original muda, mas a cópia armazenada continua antiga. Se o estoque em cache está em 10 e uma venda reduz o valor real para 9, manter o valor antigo significa responder com informação inconsistente. Por isso, usar cache não é apenas guardar respostas rápidas; é também decidir quando elas deixam de ser confiáveis. A invalidação existe para remover ou atualizar entradas que já não representam o estado correto, e esse é o ponto mais delicado do padrão.
+
+
+
+### Estratégias de invalidação de cache
+#### O problema central da invalidação
+Retomando o uso de cache já estabelecido, o ganho de performance só se sustenta enquanto o dado armazenado continua confiável. O ponto crítico não é apenas guardar respostas rápidas, mas decidir quando uma entrada deve expirar, ser substituída ou ser sincronizada com a fonte original. Sempre que a aplicação altera o estado real, surge o risco de o cache continuar servindo uma versão antiga. Estratégias de invalidação existem para controlar esse trade-off entre frescor dos dados, custo operacional e eficiência de leitura.
+
+#### Time-Based Invalidation
+Time-Based Invalidation remove uma entrada após um intervalo previamente definido, como cinco ou dez horas. A lógica é simples: o sistema assume que, passado aquele tempo, o valor armazenado já não deve mais ser considerado confiável. Essa abordagem funciona bem quando existe previsibilidade de atualização, como relatórios regenerados em horários conhecidos ou conteúdo informativo que tolera algum atraso. O benefício é a simplicidade; a limitação é que o dado pode ficar velho antes do prazo ou ser removido cedo demais.
+
+#### TTL
+TTL, ou Time to Live, é o tempo de vida associado a uma entrada de cache. Ele materializa a invalidação baseada em tempo ao definir por quanto tempo aquele valor pode permanecer válido antes de expirar automaticamente. Embora a ideia seja próxima de Time-Based Invalidation, o foco aqui está no atributo configurado em cada item armazenado, e não apenas na regra conceitual de expiração. Escolher um TTL curto melhora frescor, mas reduz taxa de hit; um TTL longo aumenta reaproveitamento, mas amplia o risco de inconsistência.
+
+#### LRU
+LRU, Least Recently Used, remove do cache o item menos usado recentemente quando a memória atinge o limite. Essa estratégia não decide validade por idade absoluta do dado, mas por recência de acesso, assumindo que o que ficou muito tempo sem uso tem menor probabilidade de ser necessário logo em seguida. Em um cache com espaço para A, B e C, a chegada de D força a saída do item menos recentemente acessado. Isso é útil quando o padrão de acesso privilegia localidade temporal e o problema principal é falta de memória, não atualização de conteúdo.
+
+#### MRU
+MRU, Most Recently Used, faz o oposto: descarta o item acessado ou atualizado mais recentemente. Esse comportamento parece contraintuitivo, mas faz sentido quando a versão mais nova precisa ser substituída imediatamente por outra ainda mais atual. Retomando o cenário da CDN, um vídeo já cacheado pode precisar ser removido justamente por ser a versão corrente que acabou de ser substituída por uma nova publicação. MRU é menos comum como política geral de cache, mas é útil em cenários de substituição direta da versão ativa.
+
+#### LFU
+LFU, Least Frequently Used, remove a entrada com menor frequência de acesso quando o cache está cheio. O critério não é quando o item foi usado pela última vez, mas quantas vezes ele foi usado ao longo do tempo observado. Se A teve 7 acessos, B teve 6, C teve 5 e D teve 10, o item C é o candidato natural à remoção. Essa política favorece conteúdos com demanda recorrente e tende a preservar itens populares mesmo que não tenham sido acessados nos instantes mais recentes.
+
+#### Write-Through Invalidation
+Write-Through Invalidation atualiza o cache no mesmo momento em que a escrita é persistida na fonte principal, como o banco de dados. Retomando o exemplo da notícia, ao salvar a alteração do texto no banco, o sistema já grava a nova versão também no cache, deixando a próxima leitura pronta para ser atendida com o valor atualizado. Essa estratégia reduz a chance de servir dado antigo logo após uma escrita e favorece sistemas com muitas leituras e poucas gravações. O custo é aumentar o trabalho de escrita, porque cada alteração precisa ser persistida em dois lugares.
+
+#### Write-Back Invalidation
+Write-Back Invalidation prioriza a atualização do cache e posterga a persistência no armazenamento principal para depois. Em vez de gravar imediatamente no banco, o sistema registra primeiro no cache e só sincroniza com o disco em um momento posterior, como na expiração da entrada ou em uma rotina assíncrona. Isso reduz pressão imediata sobre a persistência e pode ajudar em cenários com alta taxa de escrita, mas introduz risco maior: durante o intervalo antes da sincronização, o cache contém o estado mais novo e o banco ainda está atrasado. A estratégia exige cuidado porque falhas antes do flush podem comprometer consistência e durabilidade.
+
+#### Critério de escolha
+A escolha da estratégia depende do motivo pelo qual a entrada precisa sair do cache. Se o problema é frescor previsível, TTL e invalidação por tempo resolvem com baixo custo cognitivo; se o problema é limite de memória, LRU, MRU e LFU definem quem deve ceder espaço; se o problema é sincronização entre leitura rápida e escrita, Write-Through e Write-Back tratam o momento da atualização. Em termos arquiteturais, não existe política universalmente melhor: cada opção troca simplicidade, custo de escrita, taxa de hit e consistência observável. O acerto está em alinhar a política ao padrão real de acesso e atualização do sistema.
+
+
+
+### Distributed lock
+- problema surge com race condition (problema de corrida), concorrência
+- lock distribuído é a solução
+
+```js
+import * as zookeeper from 'node-zookeeper-client';
+
+const zkClient = zookeeper.createClient('localhost:2181');
+const lockPath = '/product-id';
+
+// faz lock em um registro
+function lock() {
+  return new Promise<void>((resolve, reject) => {
+    zkClient.create(lockPath, zookeeper.CreateMode.EPHEMERAL, (error, path) => {
+      if (error) {
+        reject(error);
+      } else {
+        resolve();
+      }
+    });
+  });
+}
+
+// faz unlock em um registro
+function unlock() {
+  return new Promise<void>((resolve, reject) => {
+    zkClient.remove(lockPath, -1, (error) => {
+      if (error) {
+        reject(error);
+      } else {
+        resolve();
+      }
+    });
+  });
+}
+```
+
+<details>
+  <summary>Anotações</summary>
+
+  #### Condição de corrida em estoque
+  Condição de corrida acontece quando duas requisições concorrentes leem o mesmo estado antes que uma delas conclua a atualização. No cenário de estoque com uma única unidade, dois clientes podem consultar ao mesmo tempo e ambos enxergarem o produto como disponível. Se as duas operações prosseguirem sem coordenação, o sistema vende o mesmo item duas vezes. O problema não está na leitura isolada, mas na ausência de exclusão mútua durante a operação crítica.
+
+  #### Por que lock local falha em ambiente distribuído
+  Um lock local funciona apenas dentro do processo ou da máquina que o criou. Em uma aplicação com várias instâncias rodando em servidores diferentes, cada instância enxerga apenas o próprio lock e continua concorrendo com as demais. Isso torna o mecanismo insuficiente para proteger operações compartilhadas, como atualização de estoque, saldo ou reserva. Retomando o cenário do e-commerce, bloquear a compra em uma instância não impede que outra instância venda o mesmo produto.
+
+  #### Lock distribuído
+  Lock distribuído é um mecanismo externo que concede exclusão mútua entre múltiplas instâncias de um sistema. Em vez de cada aplicação decidir sozinha se pode executar uma operação, todas consultam um coordenador comum que registra quem adquiriu o lock primeiro. Quem obtém o lock executa a alteração crítica; as demais requisições precisam esperar, falhar ou tentar novamente depois. O valor do padrão está em preservar consistência mesmo com escala horizontal.
+
+  #### Benefícios operacionais do lock distribuído
+  O ganho mais direto é impedir que duas instâncias alterem o mesmo recurso ao mesmo tempo, preservando a consistência dos dados já discutida anteriormente. Há também redução de contenção desnecessária no banco, porque o conflito passa a ser resolvido antes de várias instâncias disputarem linhas e transações simultaneamente. Isso evita pressão excessiva sobre a persistência e reduz o risco de lentidão causada por concorrência mal coordenada. O lock externo centraliza a arbitragem de acesso ao recurso crítico.
+
+  #### Deadlock
+  Deadlock ocorre quando duas execuções ficam bloqueadas esperando recursos que a outra já possui. Se o sistema 1 trava o registro A e precisa do B, enquanto o sistema 2 trava o B e precisa do A, nenhum dos dois consegue avançar. O resultado é paralisação mútua até que haja timeout, cancelamento ou intervenção do mecanismo de coordenação. Em sistemas distribuídos, esse risco exige ordem consistente de aquisição de locks e políticas claras de expiração.
+
+  #### Ferramentas de lock distribuído
+  Zookeeper, ETCD, Redis e Consul são opções comuns para coordenar locks em sistemas distribuídos. Essas ferramentas mantêm estado compartilhado entre nodes e oferecem mecanismos de consenso, replicação ou liderança para que o lock continue válido mesmo com múltiplas máquinas. A escolha não é apenas tecnológica; ela define o equilíbrio entre consistência, latência, throughput e custo operacional. Também importa se a equipe vai operar cluster próprio ou consumir um serviço gerenciado.
+
+  #### Trade-off entre consistência e throughput
+  Ferramentas voltadas a consistência forte tendem a confirmar melhor a replicação do lock entre nodes antes de considerá-lo válido. Isso reduz o risco de duas instâncias acreditarem que possuem o mesmo lock, mas aumenta o custo de coordenação e limita throughput. O Zookeeper aparece nesse perfil: mais rigor na consistência, menor volume de requisições comparado a soluções mais leves. Já abordagens mais rápidas, como Redis em memória, podem exigir mais cuidado com replicação e failover para não sacrificar correctness.
+
+  #### Zookeeper, ETCD, Redis e Consul
+  O Zookeeper é forte em coordenação distribuída e consenso, por isso é usado em cenários que priorizam consistência, como gerenciamento de nodes. O ETCD ocupa papel semelhante em ecossistemas como Kubernetes, servindo como armazenamento confiável de estado distribuído. O Redis entrega alta velocidade por operar tipicamente em memória, mas a replicação entre nodes pode introduzir janelas de desatualização em caso de falha do master. O Consul também entra como alternativa de coordenação distribuída, especialmente quando a arquitetura já utiliza ferramentas da HashiCorp.
+
+  #### Fluxo prático de lock e unlock
+  O fluxo básico tem quatro passos: conectar ao coordenador, solicitar o lock de uma chave, executar a operação crítica e liberar o lock. Se a chave já estiver bloqueada, a tentativa seguinte recebe erro, exceção ou sinalização equivalente, em vez de prosseguir com a alteração concorrente. Retomando o exemplo do produto, a chave pode representar algo como `/product/id/1`, identificando exatamente o recurso protegido. O unlock é obrigatório ao final para permitir que a próxima requisição continue.
+
+  #### Lock zone e namespaces no exemplo
+  A lock zone é a área lógica associada à chave bloqueada no coordenador distribuído. Em ferramentas como Zookeeper, essa chave pode ser organizada em namespaces hierárquicos, como `/product/a/id/data/...`, o que ajuda a estruturar locks por domínio, entidade ou operação. Essa organização não muda o princípio do lock, mas melhora legibilidade e governança do espaço de chaves. No código, a implementação tende a ser simples: tenta bloquear, executa a atualização e libera ao concluir.
+</details>
+
