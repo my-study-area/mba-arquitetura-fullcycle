@@ -560,3 +560,198 @@ function unlock() {
   A lock zone é a área lógica associada à chave bloqueada no coordenador distribuído. Em ferramentas como Zookeeper, essa chave pode ser organizada em namespaces hierárquicos, como `/product/a/id/data/...`, o que ajuda a estruturar locks por domínio, entidade ou operação. Essa organização não muda o princípio do lock, mas melhora legibilidade e governança do espaço de chaves. No código, a implementação tende a ser simples: tenta bloquear, executa a atualização e libera ao concluir.
 </details>
 
+
+
+## Design Patterns - (parte2)
+
+### Configuration
+- ajuda a modificar em tempo de execução as configurações do software
+<details>
+  <summary>Anotações da aula</summary>
+
+  #### Configuration em tempo de execução
+  Configuration é o padrão de tratar parâmetros operacionais do sistema como dados mutáveis em runtime, sem exigir rebuild, redeploy ou reinicialização completa do processo. Isso inclui credenciais, URL de APIs externas e políticas como tempo e quantidade de retries. A motivação é operacional: esses valores mudam em produção com frequência maior do que o código de negócio. Quando a aplicação consegue absorver essas mudanças dinamicamente, o ciclo de vida da configuração deixa de depender do ciclo de vida do processo.
+
+  #### O problema do modelo baseado em reboot
+  No modelo mais comum, a configuração é lida no startup a partir de `.env`, arquivo de configuração ou variáveis de ambiente, e fica congelada até o próximo reboot. Esse modelo funciona enquanto os parâmetros permanecem estáveis, mas se torna custoso quando uma senha de banco muda ou uma API externa troca URL ou credencial em produção. Reiniciar a aplicação para aplicar uma alteração operacional pode causar indisponibilidade ou, no mínimo, consumir tempo desnecessário de operação. O problema não está em externalizar a configuração, e sim em depender de restart para recarregá-la.
+
+  #### Dados operacionais que mudam em produção
+  Credenciais de banco de dados, senha de integração de e-mail, URL de API externa e parâmetros de retry são exemplos de dados operacionais, não de regra de negócio. Eles existem para ajustar como o sistema se conecta, autentica e reage a falhas no ambiente real. Como esses valores variam por ambiente e podem mudar sem alteração funcional do software, faz sentido tratá-los como configuração recarregável. Essa separação reduz o acoplamento entre mudança operacional e entrega de código.
+
+  #### Endpoint dedicado de recarga
+  Uma forma direta de aplicar o padrão é expor um endpoint dedicado, como `/configuration`, para receber uma requisição de atualização. Esse endpoint não representa uma funcionalidade de negócio; ele existe para acionar a recarga das configurações em execução. Ao receber a requisição, a aplicação substitui os valores antigos pelos novos ou relê sua fonte de configuração. O ponto central é que a atualização acontece dentro do processo já em execução, sem reboot completo.
+
+  #### Boot parcial de configuração
+  Boot parcial significa reinicializar apenas a parte responsável por carregar e disponibilizar configurações, preservando o restante da aplicação em funcionamento. Em vez de derrubar o processo inteiro, o sistema recarrega somente os componentes afetados pelos parâmetros alterados. Isso é especialmente útil quando a mudança envolve conexão com banco, autenticação em serviço externo ou política de retry. O ganho operacional vem de aplicar a mudança com impacto muito menor do que um restart global.
+
+  #### Mecanismo de atualização por diferentes protocolos
+  A recarga não depende de HTTP. O mesmo gatilho pode vir de uma mensagem em fila, de um serviço externo de configuração ou de qualquer canal capaz de sinalizar que os parâmetros mudaram. Quando a aplicação consome esse evento de atualização, ela executa o mesmo processo de recarga das variáveis relevantes. O padrão, portanto, não é o endpoint em si, mas a capacidade de reagir a uma mudança de configuração em runtime.
+
+  #### Exemplo operacional: senha, URL externa e retry
+  Se a senha do banco de dados mudar em produção, reiniciar toda a aplicação apenas para atualizar esse valor mistura uma alteração operacional com o ciclo de deploy. O mesmo vale quando a API de e-mail troca credencial ou quando a URL de um serviço externo precisa ser ajustada rapidamente. Até parâmetros de retry entram nessa categoria: mudar tempo de espera ou número de tentativas pode ser uma resposta operacional a instabilidade momentânea. Com recarga dinâmica, o sistema absorve essas mudanças sem interromper toda a execução.
+
+  #### Limite e consequência arquitetural
+  O padrão não elimina a necessidade de externalizar a configuração; ele estende essa prática para permitir atualização em runtime. Isso exige que a aplicação tenha pontos claros onde a configuração é lida, armazenada e recarregada com segurança. A consequência arquitetural mais importante é separar o ciclo de vida da configuração do ciclo de vida do processo. Essa base será reutilizada quando credenciais e dados sensíveis exigirem mecanismos mais específicos de gestão.
+</details>
+
+
+
+### Secret Management
+- problema: troca de senhas entre desenvolvedores para validar aplicação em ambiente de desenvolvimento. Rotação de senhas
+- o secret management resolver esse problema
+- Exemplos:
+  - Hashcorp Vault
+  - AWS Secret Manager
+    - armazena segredos
+    - rotacionamento automático
+    - SDK para recuperar os valores em tempo de execução
+
+
+
+### Circuit breaker
+Circuit Breaker é um padrão de resiliência operacional que interrompe temporariamente a comunicação entre serviços quando uma dependência começa a falhar ou degradar. A analogia com o disjuntor elétrico é precisa: em vez de deixar a sobrecarga se propagar e causar dano maior, o circuito é aberto para bloquear novas chamadas. Em sistemas distribuídos, esse bloqueio evita que um serviço saudável continue insistindo em uma dependência já comprometida. O objetivo não é esconder a falha, mas transformá-la em uma falha rápida e controlada.
+
+Na comunicação entre Microsservicos 
+
+Tratamento de falhas pode ocorrer no microsserviço 1 ou 2.
+
+
+
+### Sequencing
+- Sequencing é um padrão usado para gerar identificadores de forma centralizada em ambientes com muitos microserviços e alta taxa de transações. O problema surge quando vários serviços precisam criar IDs ao mesmo tempo e a geração local deixa de ser confiável o suficiente para garantir unicidade operacional. Em sistemas muito distribuídos, uma colisão de identificadores pode comprometer transações, rastreamento e integridade de dados. O padrão existe para transformar a emissão de IDs em uma responsabilidade especializada e controlada.
+
+
+
+### API Gateway
+- Utilizado para centralizar as requisições
+- autenticação centralizada
+
+API Gateway é o ponto único de entrada para um conjunto de serviços internos. Em um sistema distribuído, expor cada microserviço com seu próprio IP, rota ou subdomínio aumenta a complexidade para o cliente e revela a topologia interna da solução. Quando carrinho, checkout, catálogo e busca aparecem como destinos separados, a borda do sistema fica fragmentada. O gateway organiza essa entrada e esconde essa divisão atrás de uma interface única.
+
+
+
+### Arquitetura baseada em eventos
+EAD: Event Driven Architecture (Arquitetura orientada a eventos)
+
+- eventos ocorrem no passado. Ex: pedido recebido, pedido processado etc
+- tipos de eventos:
+  - event notification: notifica que alguma coisa aconteceu
+  - event carried state transfer: traz os dados completos do evento. Ex: informação do cliente, produto, cartão de crédito, etc.
+  - event sourcing: grava tudo que acontece. Todas as mudanças de estado armazenando todas as alterações de uma conta bancária, por exemplo. Com essa informação é possível reprocessar todo os eventos novamente
+- um evento poder ser o gatilho de entrada para outro sistema
+- coreografia vs orquestração
+
+<details>
+  <summary>Anotações aula</summary>
+
+  #### Arquitetura baseada em eventos
+  Arquitetura baseada em eventos é um estilo em que os serviços reagem a fatos já ocorridos, em vez de dependerem principalmente de chamadas síncronas diretas entre si. Esse modelo ganha valor em ambientes com microserviços e alto volume de processamento, porque reduz o acoplamento temporal entre produtor e consumidor. Em vez de o serviço A esperar a resposta do serviço B para continuar, ele publica um evento e outros serviços processam esse fato no seu próprio ritmo. O resultado é uma comunicação assíncrona mais adequada para fluxos distribuídos e escaláveis.
+
+  #### Evento como fato no passado
+  Um evento representa algo que já aconteceu no domínio ou no sistema: compra realizada, estoque baixado, nota fiscal gerada, entrega concluída. Essa característica é central porque o consumidor não está pedindo que algo aconteça; ele está reagindo a uma mudança de estado já consumada. Retomando o cenário de compra realizada, o fluxo encadeia efeitos como estoque, nota fiscal e entrega sem exigir chamadas síncronas diretas entre todos os serviços. Isso transforma o processamento distribuído em uma sequência de reações a fatos publicados.
+
+  #### Message broker no fluxo assíncrono
+  O message broker recebe os eventos publicados por um sistema e os disponibiliza para outros sistemas interessados. Ele funciona como intermediário da comunicação assíncrona, evitando que cada serviço precise conhecer diretamente todos os demais consumidores. No fluxo de compra, o serviço que detecta a compra publica o evento, e os demais serviços leem esse evento para executar suas responsabilidades. Essa mediação permite que novos consumidores sejam adicionados ao ecossistema com menos impacto sobre quem produz o evento.
+
+  #### Event Notification
+  Event Notification é o tipo de evento usado apenas para informar que alguma coisa aconteceu, normalmente com payload pequeno e focado em identificação e estado. Um exemplo é uma mensagem como `id = 1` e `status = aprovado`, suficiente para disparar uma ação no consumidor sem carregar o contexto completo. Esse formato é útil quando o evento serve como gatilho e perde valor depois do processamento imediato. Por isso, ele costuma representar mudança de estado e não necessariamente precisa ser preservado como registro rico de negócio.
+
+  #### Event Carried State Transfer
+  Event Carried State Transfer carrega os dados completos necessários para que outro sistema processe o fato sem depender de consultas adicionais imediatas. Em vez de apenas informar que a compra foi realizada, o evento pode trazer produto, condições de pagamento e parcelas. Esse formato é apropriado quando o conteúdo do evento precisa ser armazenado, reutilizado ou servir de base para decisões futuras. A diferença prática está em escolher entre notificar um fato mínimo ou transferir o estado relevante daquele fato.
+
+  #### Event Sourcing
+  Event Sourcing é a abordagem de persistir a sequência de mudanças de estado ocorridas no sistema, em vez de guardar apenas o estado final atual. Com esse histórico, torna-se possível reconstruir o estado presente reprocessando os eventos desde o início. O valor arquitetural está em preservar a trilha completa da evolução do sistema, o que viabiliza auditoria, recuperação e migração de modelagem. Em sistemas distribuídos, isso transforma o histórico de eventos em fonte primária de verdade sobre o que aconteceu.
+
+  #### Reprocessamento e snapshots
+  Quando o histórico completo existe, um sistema novo pode ser reconstruído a partir dos eventos antigos até alcançar o estado atual. Retomando a analogia bancária, o saldo pode ser recalculado somando créditos e subtraindo débitos desde a abertura da conta, embora o uso cotidiano prefira cache ou snapshot para não recomputar tudo sempre. Snapshot reduz custo operacional ao materializar um estado intermediário, enquanto o histórico continua permitindo reprocessamento integral quando necessário. Essa combinação equilibra desempenho no presente e capacidade de reconstrução no futuro.
+
+  #### Delta de mudança de estado
+  Em muitos cenários, o evento registra o delta entre um estado e outro, e não uma cópia completa de todos os dados da entidade. Isso reduz redundância e mantém o foco na transição que realmente ocorreu. No contexto de Event Sourcing, a sequência desses deltas permite recompor a trajetória completa do objeto ou processo. A utilidade desse modelo depende de conseguir interpretar corretamente cada alteração dentro da ordem em que aconteceu.
+
+  #### Coreografia
+  Coreografia é a coordenação distribuída em que cada serviço reage aos eventos recebidos e publica novos eventos, sem um controlador central decidindo cada próximo passo. No fluxo de compra, um evento leva ao processamento de estoque, que gera outro evento, que dispara nota fiscal, que por sua vez habilita entrega e atualização de status. Esse modelo favorece desacoplamento e autonomia dos serviços, mas também espalha a lógica do processo entre vários participantes. Como consequência, entender o fluxo completo exige observar a cadeia de eventos e não apenas um único serviço.
+
+  #### Orquestração e compensação
+  Orquestração concentra a coordenação do processo em um componente que decide a ordem das etapas e como reagir a falhas. Ela se torna importante quando certas operações precisam ocorrer em sequência controlada e, se algo falhar, devem ser desfeitas em ordem por meio de compensação. No cenário de compra, um erro na emissão da nota pode exigir desfazer efeitos anteriores ou acionar um plano alternativo para manter consistência do processo. Compensação não apaga o que aconteceu fisicamente; ela executa novas ações que neutralizam os efeitos de etapas anteriores em um fluxo distribuído.
+</details>
+
+
+### Pub Sub
+- topico: publica e recebe eventos, ondeo sistema A envia um evento de compra aprovada e o sistema B gera a nota fiscal, o sistema C separa o produto no estoque e o sistema C envia um email.
+- sistema A é chamado de produtor e os sistemas B e C são chamados de consumidores
+
+
+
+### Backend for frontend
+- Backend for frontend
+
+Backend for Frontend é um padrão em que um backend é criado para atender um frontend específico, retornando apenas os dados que aquele cliente realmente usa. O objetivo não é expor uma resposta genérica para todos os canais, mas adaptar a saída conforme a necessidade de consumo. Isso reduz acoplamento entre interface e serviços internos, porque a composição da resposta passa a refletir o contexto do cliente. Em vez de obrigar todo frontend a filtrar excesso de dados, o backend já entrega um payload adequado.
+
+
+### Sidecars
+- Aplicação auxiliar que ajuda a aplicação princiap
+- por exemplo, aplicação com responsabilidade de exportar os dados para um sistema de logs
+
+Sidecar Application é uma aplicação auxiliar implantada ao lado da aplicação principal para executar responsabilidades operacionais sem colocar essa lógica dentro do código de negócio. O ponto central não é apenas existir um componente separado, mas ele ficar “colado” à aplicação, acompanhando seu ciclo de execução e atuando localmente sobre comunicação, observabilidade ou configuração. Esse arranjo reduz acoplamento entre a lógica funcional e capacidades transversais. A aplicação principal continua focada no domínio, enquanto o sidecar assume tarefas de infraestrutura próximas dela.
+
+
+
+### Service Mesh
+> "Uma malha de serviço é uma camada de infraestrutura dedicada que você pode adicionar as suas aplicações. Ele permite adicionar recursos de forma transparente, como observabilidade, gerenciamento de tráfego e segurança, sem adicioná-los ao seu próprio código"
+
+[https://istio.io/latest/about/service-mesh/](https://istio.io/latest/about/service-mesh/)
+
+<details>
+  <summary>Anotaçẽos do resumo</summary>
+
+  #### Service Mesh
+  Service mesh é uma camada de infraestrutura dedicada adicionada ao ambiente dos serviços para aplicar capacidades transversais sem colocar essa lógica no código de negócio. Essa camada concentra recursos como observabilidade, segurança e gerenciamento de tráfego de forma transparente para a aplicação. O ganho arquitetural está em padronizar comportamentos operacionais entre microsserviços sem reimplementar as mesmas preocupações em cada serviço.
+
+  #### Relação com sidecars
+  Retomando o cenário de sidecars, a diferença agora é a coordenação global. O sidecar já separava responsabilidades transversais da aplicação principal; a mesh transforma vários proxies locais em uma malha gerenciada por políticas comuns. Isso permite que regras e comportamentos deixem de ser decisões isoladas por serviço e passem a ser administrados como infraestrutura distribuída.
+
+  #### Camada de infraestrutura dedicada
+  Uma camada de infraestrutura dedicada existe para retirar do serviço responsabilidades que não pertencem à lógica funcional, mas que precisam existir em runtime. Em vez de cada aplicação implementar autenticação, retentativas, coleta de métricas e regras de acesso, a malha injeta essas capacidades no caminho da comunicação. O efeito prático é reduzir acoplamento entre código de negócio e preocupações operacionais.
+
+  #### Gerenciamento de tráfego
+  Gerenciamento de tráfego na mesh significa controlar como um serviço pode se comunicar com outro e sob quais condições. Isso inclui permitir ou bloquear chamadas entre serviços, impedir acesso à internet por política de egresso e aplicar retries quando uma dependência falha. Retomando o cenário de sidecars, aquelas decisões locais de tráfego agora podem ser definidas e distribuídas de forma uniforme para toda a malha.
+
+  #### Policy enforcement
+  Policy enforcement é a aplicação efetiva de políticas de comunicação e acesso no caminho entre os serviços. A malha usa essa capacidade para definir quem pode acessar quem e quais regras devem ser obedecidas durante a troca de requisições. Isso desloca a imposição das regras para a infraestrutura, o que evita espalhar validações operacionais por vários códigos de aplicação.
+
+  #### Segurança e observabilidade na malha
+  A segurança já conhecida via sidecar passa a ser coordenada em escala pela mesh, que aplica mecanismos como mTLS de forma transparente entre serviços. Ao mesmo tempo, como todo o tráfego passa pelos proxies, a infraestrutura consegue observar a comunicação distribuída e identificar cadeias como A → B → C → D, além de localizar degradações em um ponto específico. Essa visibilidade é valiosa porque transforma a rede entre serviços em uma fonte padronizada de métricas e diagnóstico.
+
+  #### Customização de load balancing
+  A mesh também permite customizar a estratégia de load balancing além do comportamento padrão, como round robin. Se duas instâncias têm capacidades diferentes, a distribuição pode ser ajustada para favorecer uma delas, como em uma proporção 60-40. Isso torna o balanceamento sensível ao contexto operacional real, e não apenas a uma divisão uniforme de requisições.
+
+  #### Envoy
+  Envoy é o proxy usado junto aos serviços para interceptar e encaminhar a comunicação da malha. No arranjo descrito, cada serviço recebe um Envoy ao seu lado, e a chamada não vai diretamente de A para B: ela passa do serviço A para o Envoy local, depois para o Envoy do serviço B, e só então chega ao destino. Como o tráfego atravessa esses proxies, a infraestrutura consegue observar, controlar e modificar o comportamento da comunicação.
+
+  #### Control Plane
+  Control plane é o componente que centraliza a coordenação da malha. Ele recebe métricas e informações do tráfego capturado pelos proxies e também publica configurações que alteram o comportamento de todos os Envoys distribuídos nas aplicações. Essa separação entre proxies executando decisões localmente e um plano central distribuindo políticas permite governança consistente sem exigir mudanças manuais serviço por serviço.
+
+  #### Fluxo prático de funcionamento
+  No fluxo prático, o serviço A não chama o serviço B diretamente; ele entrega a requisição ao Envoy local, que a encaminha ao Envoy do destino. Como esse caminho é intermediado por proxies gerenciados, a malha pode aplicar retries, circuit breaker, regras de acesso, segurança e coleta de métricas sem alterar o código da aplicação. Quando uma nova política é definida no control plane, ela é propagada para os proxies e passa a valer em todos os pontos da comunicação onde aquela regra se aplica.
+</details>
+
+
+### Referências
+- [Microservices](https://martinfowler.com/articles/microservices.html)
+- [What do you mean by “Event-Driven”?](https://martinfowler.com/articles/201701-event-driven.html)
+- [Solutions Architect's Handbook: Kick-start your solutions architect career by learning rchitecture design principles and strategies](https://www.amazon.com/Solutions-Architects-Handbook-Kick-start-architecture-ebook/dp/B0855XQZ44/ref=sr_1_1?crid=14KQT9QKZ13KN&keywords=solution+architect+handbook&qid=1676911165&s=books&sprefix=solution+architect+handbook%2Cstripbooks%2C105&sr=1-1)
+- [Solution Architecture Patterns for Enterprise: A Guide to Building Enterprise Software Systems]https://www.amazon.com/Solution-Architecture-Patterns-Enterprise-Building-ebook/dp/B0BQ69KGLB/ref=sr_1_1?keywords=solution+architecture+patterns+for+enterprise&qid=1676911335&s=books&sprefix=solution+architecture+p%2Cstripbooks%2C82&sr=1-1)
+- [CQRS by Greg Young](https://cqrs.files.wordpress.com/2010/11/cqrs_documents.pdf)
+- [The BFF Pattern (Backend for Frontend): An Introduction](https://blog.bitsrc.io/ff-pattern-backend-for-frontend-an-introduction-e4fa965128bf)
+- [Service Mesh - Istio](https://istio.io/)
+- [Envoy Proxy](https://www.envoyproxy.io/)
+- [Kong API Gateway](https://docs.konghq.com/)
+
+
+### Questionário
+
+
+
+### Slides - Material Didático
+- [Slides](https://mbafullcycle.s3.us-east-1.amazonaws.com/fundamentos-arquitetura-de-solucao/DesingPatternsArquiteturaSolucao.pdf)
+
