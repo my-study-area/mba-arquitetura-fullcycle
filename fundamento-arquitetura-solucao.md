@@ -755,3 +755,195 @@ Sidecar Application é uma aplicação auxiliar implantada ao lado da aplicaçã
 ### Slides - Material Didático
 - [Slides](https://mbafullcycle.s3.us-east-1.amazonaws.com/fundamentos-arquitetura-de-solucao/DesingPatternsArquiteturaSolucao.pdf)
 
+
+
+## AWS Well-Architected Framework
+### Arquitetura de solução para cloud
+<details>
+  <summary>Anotações da aula</summary>
+
+  ## Workloads e arquitetura de solução em cloud
+  Workload é o conjunto da solução que precisa operar em produção: aplicação, dados, integrações, requisitos operacionais e restrições de negócio. Em cloud, ele deixa de ser apenas um desenho lógico e passa a exigir decisões concretas sobre onde cada parte vai executar e como será sustentada no dia a dia. Por isso, arquitetura de solução em cloud não se limita a descrever componentes; ela precisa transformar necessidades de negócio em uma composição real de serviços, com critérios claros de operação, segurança e qualidade.
+
+  ## Especialização por provedor
+  A especialização por provedor existe porque AWS, Azure e Google Cloud oferecem catálogos, modelos operacionais e serviços gerenciados diferentes para resolver problemas parecidos. Saber arquitetura de forma genérica continua importante, mas não é suficiente quando a solução precisa sair do papel e ser implementada. O arquiteto precisa reconhecer qual serviço de um cloud provider atende cada necessidade do workload, porque essa escolha afeta custo, operação, escalabilidade, segurança e manutenção.
+
+  ## Mapeamento do workload para serviços de cloud
+  Mapear um workload para serviços de cloud é a etapa em que capacidades abstratas da solução viram recursos concretos do provedor. Uma necessidade de processamento, armazenamento, mensageria ou exposição de APIs precisa ser associada a serviços específicos, e essa associação é uma decisão arquitetural, não apenas operacional. Quando esse mapeamento é mal feito, a solução até pode funcionar, mas tende a operar com mais risco, mais custo e menos previsibilidade.
+
+  ## Boas práticas arquiteturais em cloud
+  Boas práticas arquiteturais são critérios usados para evitar que a solução seja apenas funcional no papel e frágil em produção. Elas orientam decisões para que o workload rode de forma eficiente, segura e sustentável ao longo do tempo. Em cloud, isso inclui pensar desde o início em como a solução será implantada, monitorada, protegida e ajustada conforme a carga e as restrições do ambiente.
+
+  ## Execução operacional, segurança e compliance
+  Executar bem uma solução em cloud significa projetá-la para operar continuamente, e não apenas para ser entregue. Segurança e compliance entram como requisitos arquiteturais porque normas regulatórias, controles de acesso e proteção de dados influenciam diretamente a escolha e a configuração dos serviços. Uma arquitetura correta precisa nascer preparada para atender essas exigências, em vez de tentar adicioná-las depois como remendo.
+
+  ## Papel do arquiteto e do desenvolvedor em cloud
+  O arquiteto de solução precisa dominar ao menos uma cloud porque suas decisões dependem das capacidades reais do provedor escolhido. O desenvolvedor também precisa de noção prática de cloud, já que o código será executado dentro de uma infraestrutura com serviços, limites, integrações e mecanismos operacionais específicos. Em ambientes modernos, desenvolver e arquitetar deixaram de ser atividades isoladas do contexto de execução.
+
+  ## AWS Well-Architected Framework
+  O AWS Well-Architected Framework é uma referência de boas práticas criada pela AWS para avaliar e orientar workloads executados em sua plataforma. Ele funciona como um framework de análise arquitetural que ajuda a verificar se a solução está sendo desenhada e operada de forma consistente com critérios reconhecidos de qualidade. Seu valor está em transformar preocupações difusas, como segurança, eficiência e confiabilidade, em perguntas e pilares objetivos de avaliação.
+
+  ## Pilares de avaliação
+  Os pilares de avaliação organizam o framework em dimensões arquiteturais que permitem examinar a solução por múltiplos ângulos, e não apenas pelo fato de ela funcionar. Cada pilar representa um conjunto de preocupações que orienta decisões técnicas e operacionais ao longo do ciclo de vida do workload. Essa estrutura cria uma base sistemática para revisar a arquitetura e identificar melhorias antes que problemas apareçam em produção.
+
+</details>
+
+
+
+### AWS Well-Architected
+- É um framework de como você vai trabalhar, podendo ser na AWS, GCP e outros provider
+- Os 6 Pilares do AWS Well-Architected Framework
+  -  Excelência Operacional
+  -  Segurança
+  -  Confiabilidade
+  -  Eficiência e performance
+  -  Otimização de custos
+  -  Sustentabilidade
+
+
+
+### Excelência operacional
+Excelência operacional se manifesta no dia a dia do workload, não apenas no momento do deploy. Retomando o workload já estabelecido, o ponto central agora é mantê-lo funcionando com controle enquanto o time desenvolve, corrige, evolui e responde a mudanças. Operar bem significa sustentar a execução real da solução, com capacidade de perceber desvios e agir antes que eles virem impacto de negócio. Por isso, operação se parece mais com ajuste contínuo do que com uma configuração feita uma única vez.
+
+- ajuste contínuo e melhoria contínua
+- observabilidade
+- métricas 
+- logs
+- rastreabilidade
+- monitores de uptime
+
+
+
+### Princípios da excelência operacional
+- execute operações como código (IAC). Ex: terraform ou cloudformation
+- faça mudança frequentes, pequenas e reversíveis
+- refine os procedimentos de operações com frequências
+- antecipe falhas
+- aprenda com todas as falhas operacionais
+
+
+
+### Segurança
+- O pilar de segurança descreve como aproveitar as vantagens das tecnologias de nuvem para proteger dados, sistemas e ativos de uma forma que possa melhorar sua postura de segurança.
+- segurança também é um procedimento para manter a segurança 
+- implemente uma base de identity forte
+- é preciso ter rastreabilidade para uma auditoria e com  logs suficientes para reconstruir o que aconteceu
+- proteger dados em transito e reposuso
+- dados de bancos de dados produtivos não devem ser acessíveis pelos desenvolvedores 
+
+
+### Confiabilidade
+O pilar de confiabilidade abrange a capacidade de uma carga de trabalho de executar sua função pretendida de forma correta e consistente quando é esperado. Isso inclui a capacidade de operar e testar a carga de trabalho durante todo o seu ciclo de vida.
+
+- recupere-se automaticamente de falha (self-healing). Self-healing é a capacidade de o próprio sistema detectar uma falha e retornar a um estado operacional sem intervenção humana direta. Esse mecanismo existe porque depender de alguém para reiniciar serviço, remover pod ou reconstruir componente aumenta tempo de indisponibilidade e torna a operação frágil. No cenário em que a aplicação A sobrecarrega a aplicação B até ela travar, a arquitetura confiável prevê como B volta ao ar automaticamente. A autocura depende de condições previamente configuradas, não de improviso no momento da falha.
+- teste procedimento de recuperação
+- escale horizontalmente para aumentar a disponibilidade de carga de trabalho agregada 
+- pare de adivinhar a capacidade. Se existe dados anteriores, basea-se nos dados históricos ou realize um teste de carga.
+
+
+
+
+### Eficiência e Performance
+A capacidade de usar recursos de computação com eficiência para atender aos requisitos do sistema e manter essa eficiência à medida que a demanda muda e as tecnologias evoluem.
+
+- eficiente é o quão bem. Com menos fazendo mais, gastando menos e produzindo mais
+- performance: 
+- **Performance:** Mede a rapidez e a capacidade de resposta do sistema sob carga (como latência e *throughput*).
+- **Eficiência:** Mede o quanto de recurso (CPU, memória, rede e custo) é gasto para produzir esse resultado.
+
+Princípios:
+- democratizar tecnologias avançadas
+- torne-se global em minutos
+- use arquitetura serverless (lambda, dynamodb, S3)
+- experimente com mais frequência 
+- "consider mechanical sympathy": usar a ferramenta certa para a situação mais adequada
+
+
+
+### Eficiência e performance pt2
+- "consider mechanical sympathy": usar a ferramenta certa para a situação mais adequada
+
+
+
+### Otimização de custos
+Capacidade de executar sistemas para forncer valor de negócios ao preço mais baixo
+
+- fazer mais gastando menos
+- implemente o cloud finance management
+- adote um modelo de consumo
+- meça a eficiencia geral
+- para de gastar dinheiro em trabalhos que não geram diferenciais competitivo
+- analise e atribua despesas
+
+
+
+### Sustentabilidade
+A capacidade de melhorar continuamente os impactos da sustentabilidade, reduzindo o consumo de energia e aumentando a eficiência em todos os componentes de uma carga de trabalho, maximizando os benefícios dos recursos provisionados e minimizando o total de recursos necessários.
+
+
+
+### Princípios gerais
+- pare de adivinhar suas necessidade de capacidade. Faça testes de carga para identificar a necessidade real
+- sitemas de teste em escala de produção
+- automatize a experiementação arquitetônica
+- guie a sua arquitetura usando dados. Ex: logs e outras informações
+- melhorar durante os dias de jogo, atualização contínua
+
+
+
+### Navegando no AWS Well Architected
+
+
+
+### 10 Principios design na Azure
+- Design for self healing: desenhar aplicação para se auto curar
+- Deixa as coisas redundantes: várias AZs
+- Minimize a coordenação: quanto menos por a mão para operar 
+- Desenhe para escalar: crie para conseguir escalar
+- Particionamento: separe os centros de custo
+- Design for operations: crie forma de operar no dia a dia baseado em operações
+- Use serviços gerenciados
+- Use a melhor data storage para o melhor trabalho: diversos banco de dados e armazenamentos de arquivos
+- Design for evolution: desenhe para evoluir
+
+
+
+### Fechando o ciclo dos 3 níveis
+- Arquitetura focada no Negócio (Nível 0)
+- Arquitetura focada na área técnica (Nível 1)
+- Arquitetura focada no deployment (Nível 2)
+
+<details>
+  <summary>Anotações da aula</summary>
+
+  #### Três níveis da arquitetura de solução
+  Arquitetura de solução pode ser organizada em três níveis complementares: negócio, técnica e deployment. Essa divisão existe para evitar que a solução seja tratada como apenas escolha de tecnologia ou apenas entendimento de requisitos. Cada nível responde a uma pergunta diferente: o que o negócio precisa, como isso será resolvido tecnicamente e como essa solução será provisionada e operada. O valor dessa estrutura está em transformar arquitetura em um raciocínio navegável, com etapas e competências claramente separadas.
+
+  #### Arquitetura focada no negócio
+  A arquitetura focada no negócio parte do problema que precisa ser resolvido e do contexto organizacional em que a solução existe. É nesse nível que decisões arquiteturais ganham direção, porque a solução técnica só faz sentido quando responde a necessidades reais, restrições e objetivos do negócio. Referências como viewpoints e Lei de Conway ajudam a enxergar que estrutura organizacional, comunicação e perspectiva dos stakeholders influenciam diretamente a forma da solução. Sem esse nível, a arquitetura corre o risco de ser tecnicamente sofisticada, mas irrelevante para o resultado esperado.
+
+  #### Arquitetura focada na área técnica
+  A arquitetura focada na área técnica traduz a necessidade do negócio em soluções implementáveis. Aqui entram as escolhas de patterns, abordagens de design e combinações tecnológicas capazes de atender ao problema com qualidade estrutural. Esse nível existe porque entender o negócio não basta: é preciso converter intenção em uma solução técnica coerente, sustentável e compatível com as restrições do sistema. Em outras palavras, é a camada em que o problema deixa de ser apenas demanda organizacional e vira desenho de solução.
+
+  #### Arquitetura focada no deployment
+  A arquitetura focada no deployment trata da melhor forma de provisionar, disponibilizar e sustentar os recursos que materializam a solução técnica. Esse nível concentra a preocupação com como a solução vai existir de forma operável no ambiente real, e não apenas no diagrama ou no código. Retomando o AWS Well-Architected, os pilares e princípios gerais entram aqui como referência de boas práticas para revisar se o deployment e a operação do workload estão maduros. Isso posiciona o framework como parte do terceiro nível, e não como substituto das decisões de negócio ou das escolhas técnicas.
+
+  #### Integração entre negócio, técnica e deployment
+  Os três níveis formam um ciclo, não uma sequência isolada de decisões independentes. O negócio define o problema e os critérios de valor; a técnica escolhe como resolver; o deployment garante que a solução seja entregue e sustentada com boas práticas. Quando um desses níveis falta, a arquitetura fica incompleta: pode haver alinhamento com o negócio sem viabilidade técnica, solução técnica sem operação madura, ou excelente deployment para uma solução que não resolve o problema certo. A arquitetura de solução madura surge justamente da integração entre essas três perspectivas.
+
+  #### Fechamento do ciclo arquitetural
+  Enxergar arquitetura por níveis melhora a capacidade de decidir o próximo passo e de identificar quais habilidades precisam estar presentes na equipe. Retomando o cenário já construído ao longo do capítulo, o mesmo workload nasce de uma necessidade de negócio, é transformado em solução técnica e depois é sustentado por práticas de provisionamento e operação. Essa visão evita reduzir arquitetura a uma lista de serviços cloud e também evita tratá-la como abstração sem execução. O ciclo se fecha quando a solução conecta intenção de negócio, desenho técnico e deployment bem arquitetado.
+</details>
+
+
+
+### AWS Well-Architecture
+- https://aws.amazon.com/pt/architecture/well-architected/
+
+
+### Slides do capítulo
+- https://mbafullcycle.s3.us-east-1.amazonaws.com/fundamentos-arquitetura-de-solucao/aws-well-architected.pdf
+
+
+### Questionário
+
