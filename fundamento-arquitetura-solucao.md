@@ -947,3 +947,137 @@ A capacidade de melhorar continuamente os impactos da sustentabilidade, reduzind
 
 ### Questionário
 
+
+
+## Observabilidade
+### Falando sobre Observabilidade
+Introdução sobre o asunto
+
+
+### Conceitos básicos
+- a observabilidade será utilizada por pessoas que não participaram do projeto e tem uma visão de caixa preta de como o sistema funcionam. Analisando os dados de entrada e os dados de saída
+
+> Na teoria de controle, a observabilidade é definida como uma medida de quão bem os estados internos de um sistema podem ser inferidos a partir do conhecimento das saídas externas desse sistema. Simplificando, observabilidade é quão bem você pode entender seu sistema complexo.
+
+[https://newrelic.com/blog/best-practices/what-is-observability](https://newrelic.com/blog/best-practices/what-is-observability)
+
+- verificando os dados de entrada e saída
+
+
+
+### Observabilidade vs Monitoramento
+- monitoramento nos mostra que algo está errado. Se baseia em saber com antecedência quais sinais você deseja monitorar. É ler essas informação e notificar que algo aconteceu como um monitoramento de memória RAM que chega a 80% e gera um alerta informando esse comportamento.
+- observabiidade nos permite permite perguntar o porquê utilizando logs, traces e métricas
+- monitoramento diz **o quê** e observabilidade diz **o porquê**
+<details>
+  <summary>Anotações gerada por IA</summary>
+
+  Imagine um **e-commerce** em pleno dia de promoção. O serviço de *checkout* (finalização de compra) começa a falhar e gerar muitos erros.
+
+  A fronteira entre **monitoramento** e **observabilidade** fica clara no ponto em que o sistema passa de **avisar que há um desvio** para **explicar por que ele ocorre**.
+
+  ---
+
+  ### A fronteira na prática do incidente
+
+  1. **Dado bruto vs. regra de alerta (Monitoramento):**
+  A taxa de erro do *checkout* sobe de 0,4% para 6,5% e o tempo de resposta ultrapassa o limite configurado. O dado isolado vira alerta porque viola uma condição definida previamente pela equipe (com base na hipótese de que taxa de erro alta ou lentidão no *checkout* indicam problema). Isso responde: **o que saiu do normal?**
+  2. **O limite do monitoramento:**
+  O alerta grita que o *checkout* está falhando, mas **não diz a causa raiz**. Poderia ser falta de memória, instabilidade no banco de dados, um parceiro de pagamento fora do ar ou um bug após um deploy recente. Se a equipe sair reiniciando instâncias ou mexendo em configurações sem entender o motivo, cai na **tentativa e erro**.
+  3. **A entrada da observabilidade:**
+  A equipe usa **métricas**, **logs** e **traces** em conjunto para reconstruir o contexto e responder: **por que isso está acontecendo?**
+  * **Traces** mostram que as requisições de *checkout* estão travando especificamente na chamada ao gateway de pagamento externo.
+  * **Métricas** indicam que o pool de conexões ou *threads* está saturado esperando essa resposta lenta.
+  * **Logs** revelam *timeouts* concentrados em uma rota específica logo após a ativação de uma nova regra de parcelamento ou de um lote de pedidos maior.
+
+
+  4. **Correção e verificação:**
+  Com o diagnóstico claro (por exemplo, lentidão/falha no serviço de pagamento gerando acúmulo de requisições e *timeouts*), a equipe aplica a correção adequada e acompanha os indicadores voltarem ao patamar esperado.
+
+  ---
+
+  ### Onde fica a linha divisória?
+
+  | Momento | O que acontece | Quem está atuando |
+  | --- | --- | --- |
+  | **Antes / no disparo** | Compara estado observado com regra pré-definida e avisa o desvio | **Monitoramento** |
+  | **Durante a análise** | Cruza métricas, logs e traces para descobrir a causa raiz | **Observabilidade** |
+  | **Depois do ajuste** | Verifica se os sinais voltaram ao intervalo esperado | **Monitoramento** (confirmando o estado) |
+
+  Note a fronteira exata: **o monitoramento termina ao apontar o sintoma fora do esperado; a observabilidade começa quando você precisa explicar o comportamento que gerou aquele sintoma.**
+</details>
+
+
+
+### Pilares vs Pipes
+**Pilares versus pipes**    
+A metáfora de pilares organiza logs, métricas e traces como categorias distintas de telemetria. Ela é útil para classificar sinais, mas é limitada para investigação, porque incidentes reais não aparecem separados por tipo de dado. A metáfora de pipes é mais operacional: os sinais se conectam em pontos de interseção e fluem juntos ao redor da mesma execução. O ganho não está em ter três fontes de dados, mas em conseguir correlacioná-las no mesmo contexto.
+
+Pilares da observabilidade:
+- tracing: é uma forma de rastrear o que está acontecendo em um sistema. Com ele é possível identificar os recursos do sistema que estão se comunicando (aplicação, banco de dados, apis, brokers, filas, etc). 
+- métricas: qualquer medidas, dados que você consegue agregar
+- logging (eventos): algo que ocorreu no pasado com data, erros etc
+
+**Contexto como resultado da correlação**    
+Contexto surge quando log, métrica e trace são lidos sobre o mesmo instante ou a mesma request. O trace pode mostrar que a inserção no banco demorou; a métrica pode revelar CPU do banco em 100%; o log pode registrar erro de conexão ou falha na operação de escrita. Cada sinal responde uma parte da pergunta, e a combinação reduz ambiguidade no diagnóstico. Sem essa correlação, a equipe vê fragmentos; com ela, consegue reconstruir causa provável e impacto com mais segurança.
+
+
+
+### Ferramentas populares
+Principais ferramentas:
+- Elastic Stack (open source). Coimposto por Elasticsearch (armazenamento, busca e análise), Kibana (visualização, exploração e investigação) e Logstash (coleta e processamento pesado)
+- Datadog
+- New Relic
+- Splunk
+- Dynatrace
+- Prometheus / Grafana
+- Jaeger (focado em trace distribuído)
+- Zipkin
+- Kiali
+
+### OpenTelemetry
+- OTEL (open telemetry)
+- baseado no Open Tracing e Open Census
+- baseado em:
+  - especificação
+  - protocolos
+  - SDKs 
+  - ferramentas de integração 
+
+<details>
+  <summary>Anotações da aula</summary>
+  #### OpenTelemetry como camada de padronização
+  OpenTelemetry consolida a proposta antes dividida entre OpenTracing e OpenCensus em um ecossistema único de especificações, protocolos e bibliotecas. Essa padronização existe para evitar que cada vendor imponha sua própria forma de instrumentar aplicações, o que criaria lock-in técnico e custo de migração. Quando a aplicação emite telemetria segundo uma especificação comum, o backend deixa de ditar o código de instrumentação. O efeito arquitetural é desacoplar a produção de sinais do destino onde eles serão armazenados e analisados.
+
+  #### Especificações, protocolos e SDKs multi-linguagem
+  A base do OpenTelemetry não é apenas uma biblioteca, mas um conjunto de regras sobre como representar e transportar telemetria. Protocolos comuns tornam previsível a integração entre aplicação, collector e backend, enquanto os SDKs evitam que cada equipe implemente a especificação manualmente. Em vez de escrever uma biblioteca própria em Go, Java ou Python para emitir traces, a aplicação importa o SDK já mantido pelo ecossistema. Isso reduz esforço, aumenta consistência e acelera a adoção em ambientes com múltiplas linguagens.
+
+  #### Instrumentação e auto-instrumentação
+  Retomando os sinais já estudados, a questão aqui não é redefini-los, mas produzir esses dados de forma sustentável. Instrumentação é o mecanismo que faz a aplicação emitir telemetria; em alguns casos, isso pode ocorrer automaticamente com apoio do runtime e de agentes, sem alterar o código de negócio. No exemplo citado para Java, a aplicação sobe com um parâmetro como `-javaagent`, e o sistema de instrumentação passa a observar a execução em tempo real para capturar dados relevantes. Esse modelo reduz customização manual e facilita padronizar a coleta entre serviços.
+
+  #### Envio direto ao backend versus uso de collector
+  Uma aplicação instrumentada pode enviar telemetria diretamente para um backend como Elastic Stack, New Relic ou Datadog, mas essa não é a única topologia possível. O collector atua como intermediário entre a aplicação e os destinos finais, recebendo os dados, tratando-os e encaminhando-os adiante. Essa camada intermediária melhora a flexibilidade operacional porque a aplicação deixa de conhecer detalhes de cada plataforma de observabilidade. O resultado é uma arquitetura mais estável diante de mudanças de fornecedor ou de estratégia de armazenamento.
+
+  #### Collector agent e collector service
+  O collector pode aparecer em dois papéis distintos. Como agent, ele fica próximo da aplicação e recebe a telemetria localmente; como service, ele roda como um serviço separado, possivelmente em outra instância ou em outro pod do Kubernetes, centralizando dados vindos de vários agents ou aplicações. Essa separação permite distribuir responsabilidades: coleta próxima da origem e processamento ou roteamento em um ponto mais central. Também é possível enviar dados diretamente da aplicação para um collector service, sem passar por um agent local.
+
+  #### Sidecar aplicado ao collector
+  Quando o collector roda no mesmo host da aplicação e se comunica diretamente com ela, a topologia corresponde ao padrão Sidecar. Nesse arranjo, o collector fica ao lado do serviço principal e assume responsabilidades auxiliares, como receber e encaminhar telemetria, sem misturar essa lógica ao código da aplicação. Retomando o cenário arquitetural já conhecido, o Sidecar aqui não é um conceito abstrato: ele se materializa como o collector local do OpenTelemetry. Isso simplifica a comunicação e reduz o acoplamento entre a aplicação e múltiplos backends externos.
+
+  #### Collector como ponto de transformação
+  O collector não serve apenas para repassar dados. Ele também funciona como ponto de tratamento e transformação da telemetria antes do envio ao destino final, permitindo adequar formato, fluxo ou roteamento sem alterar a aplicação instrumentada. Essa capacidade é importante porque desloca decisões operacionais para a infraestrutura de observabilidade, onde elas podem ser ajustadas por configuração. A aplicação continua emitindo dados padronizados, enquanto o collector adapta a entrega conforme a necessidade do ambiente.
+
+  #### Troca de backend sem alterar código
+  Se dois backends implementam o padrão do OpenTelemetry, a aplicação não precisa ser reescrita para trocar de destino. No exemplo apresentado, um fluxo que antes enviava dados para Elastic Stack pode passar a enviar para AWS CloudWatch apenas com mudança de endpoint e configuração no collector. A principal consequência é eliminar a necessidade de uma implementação específica para cada vendor. Essa portabilidade fortalece a autonomia da equipe e reduz o custo técnico de renegociar ferramentas.
+
+  #### Envio para múltiplos backends
+  O collector também permite encaminhar diferentes tipos de telemetria para destinos distintos ao mesmo tempo. Uma configuração pode enviar métricas para um backend, traces para outro e até duplicar parte dos dados para mais de uma plataforma, conforme a estratégia operacional da organização. Retomando o cenário de ferramentas já comparadas, isso viabiliza composições híbridas sem obrigar a aplicação a conversar com cada destino individualmente. A centralização do roteamento no collector preserva simplicidade no código e flexibilidade na operação.
+
+  #### Por que o collector costuma ser a opção mais recomendável
+  Enviar diretamente do código para cada backend é possível, mas tende a aumentar acoplamento e custo operacional. Com o collector, o trabalho de encaminhar dados fica concentrado em um componente especializado, em vez de espalhado por chamadas sincronizadas da própria aplicação. Isso protege o serviço principal de detalhes de integração e torna a arquitetura mais preparada para evolução. A recomendação prática é usar o collector como camada padrão e reservar o envio direto para casos específicos.
+
+  #### Maturidade por linguagem e por tipo de sinal
+  A adoção do OpenTelemetry exige verificar o estado de maturidade por linguagem e por sinal, porque nem tudo evolui no mesmo ritmo. Em algumas linguagens, traces e métricas já estão prontos para produção; em outras, métricas ou logs ainda podem estar em alpha ou nem implementados. Essa diferença afeta decisões de arquitetura, principalmente em ambientes poliglotas. Antes de padronizar a instrumentação, é necessário consultar o status oficial do ecossistema para saber o que está estável em cada stack.
+</details>
+
+
