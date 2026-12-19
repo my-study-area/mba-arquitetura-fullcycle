@@ -1081,3 +1081,110 @@ Principais ferramentas:
 </details>
 
 
+## On-premise vs Cloud
+### Contexto
+- On-premise: a empresa tem a sua própria infraestrutura
+- Cloud
+- Modelo híbrido
+
+
+
+### On-premise
+- softwares são instalados localmente na empresa ou em um datacenter 
+- custo inicial é alto 
+- algo que deve ser lembrado: hardware possui depreciação
+- Hardware exige manutenção
+- Precisa de profissionais qualificados com conhecimento em hardaware, rede, software e virtualização, etc 
+- escalabilidade é complexa devida a limitação de comprar de novos recursos 
+- alta disponibilidade complexa (rodar em mais datacenters, fisicamente distante, ao mesmo tempo)
+
+
+
+
+### On-premise Pt2
+Vantagens:    
+- alto controle sobre o software, hardaware, protocolos de segurança, etc 
+- altamente customizável 
+- acesso físico por profissionais da empresa 
+- hardware normalmente é mais barato e poderoso do que máquinas padrão que rodam na cloud
+- controle de dados 
+- integração com sistemas legados 
+- compliance e regulação (armazenamento, PCI, DSS, HIPPA (Health Care))
+- custos previsíveis 
+- sem lock-in 
+- se bem dimensionadom o custo inicial se paga ao longo dos anos 
+- ao longo prazo. se bem dimensionado, o custo pode ser menor do que soluções em cloud 
+
+
+
+### Cloud computing
+- custo alto ao longo do tempo para determinados serviços 
+- alto custo para transferência de dados 
+- previsibilidade de custos mais complexa
+- vendor lock-in (serviços como dynamodb que não existe em outros lugares)
+- riscos adicionais de segurança 
+- controle limitado para fazer upgrades 
+- compliance 
+- integração pode ser mais complexa com sistemas legados 
+
+
+
+### Cloud computing Pt2
+- baixo custo inicial 
+- escalabilidade de gforma simplificada 
+- acessibilidade 
+- alta disponibilidade (Regions e AZs) 
+- custo com profissionais especializados em datacentem rede, hardware, etc 
+- pay-as-you-go: pague conforme o uso 
+- hardware exige manutenção 
+- backups automzatizados
+- serviços gerenciados 
+- recuperação rápida em cados de desastres 
+- amplitude de serviços 
+- responsabilidade compartilhada 
+
+
+<details>
+  <summary>Anotações da aula</summary>
+
+  ## Baixo custo inicial e democratização de entrada
+  Baixo custo inicial significa que uma solução pode nascer sem o investimento upfront típico do on-premise. Free tiers e consumo sob demanda reduzem a barreira para validar uma ideia, lançar uma startup ou construir uma prova de conceito com gasto muito pequeno. Isso democratiza a entrada em mercados antes restritos a empresas que já possuíam infraestrutura tecnológica própria. O efeito arquitetural é direto: a decisão de experimentar deixa de depender de capital alto e passa a depender mais da capacidade de construir e iterar.
+
+  ## Escalabilidade simplificada
+  Retomando a escalabilidade já conhecida, o ponto novo aqui é a simplicidade operacional para expandir capacidade. Em cloud, milhares de máquinas podem ser provisionadas ou descartadas em minutos, sem compra, entrega e instalação física. Isso acelera resposta a picos de demanda e reduz o tempo entre perceber a necessidade e efetivamente atender a carga. O ganho não é apenas técnico; ele muda a velocidade com que o negócio consegue crescer.
+
+  ## Amplitude de serviços e serviços gerenciados
+  Cloud deixou de ser apenas infraestrutura virtualizada e passou a oferecer capacidades prontas de software, como banco de dados, cache, streaming, conversão de vídeo e machine learning. Serviços gerenciados existem para transferir ao provedor parte relevante da operação desses componentes, reduzindo o esforço de administrar tecnologias complexas como RDS, Redis, Elasticsearch ou Kafka. Isso não elimina decisões arquiteturais, mas diminui a necessidade de montar internamente toda a especialização operacional. Em vez de operar cada peça desde a base, a equipe consome uma capacidade já empacotada e automatizada.
+
+  ## Operação mais simples e menor dependência de gestão física
+  Uma vantagem prática da cloud é evitar a gestão direta de profissionais focados em data center, hardware e parte da operação física da infraestrutura. Mesmo quando a comparação financeira com equipes próprias não é trivial, continua existindo o custo organizacional de contratar, coordenar e manter essas competências. A cloud reduz esse peso porque abstrai grande parte da camada física. O resultado é uma operação mais concentrada na solução e menos na sustentação do ambiente.
+
+  ## Regiões e zonas de disponibilidade
+  Regiões são agrupamentos geográficos de infraestrutura do provedor, enquanto zonas de disponibilidade são data centers ou conjuntos isolados dentro de uma mesma região, conectados com baixa latência. Essa organização permite distribuir a solução entre ambientes fisicamente separados sem perder comunicação eficiente entre eles. Se uma zona falha por enchente, energia ou conectividade, outra pode continuar atendendo. A alta disponibilidade, já discutida antes como requisito, torna-se mais acessível porque a separação física vem pronta como capacidade do provedor.
+
+  ## Distribuição geográfica e aderência regulatória
+  A presença de múltiplas regiões em continentes diferentes permite aproximar dados e serviços do contexto jurídico e operacional necessário. Um sistema pode manter dados na Europa para atender exigências regulatórias locais, ao mesmo tempo em que opera outras partes em São Paulo ou nos Estados Unidos. Isso não elimina a necessidade de validar compliance, já tratada anteriormente, mas amplia as opções concretas de desenho. A localização da infraestrutura passa a ser uma configuração arquitetural, não uma obra física.
+
+  ## Pay as you go
+  Pay as you go é o modelo em que o custo acompanha o uso efetivo do recurso, em vez de exigir compra antecipada de capacidade. Em máquinas virtuais, esse princípio já existe, mas ainda há cobrança enquanto a instância permanece ligada, mesmo sem uso real naquele momento. Em modelos mais granulares, como funções como serviço, o pagamento pode ocorrer por requisição executada. Quanto mais o serviço abstrai a infraestrutura contínua, mais literal tende a ser o pagamento por consumo.
+
+  ## Backups automatizados
+  Backups automatizados são rotinas de proteção de dados incorporadas a serviços da cloud, principalmente aos gerenciados. Eles existem para reduzir o trabalho manual de agendar, executar, armazenar e validar cópias de segurança. Isso acelera a adoção de práticas mínimas de proteção operacional e reduz falhas causadas por processos artesanais. O benefício principal não é apenas conveniência, mas consistência operacional em tarefas que costumam ser negligenciadas.
+
+  ## Recuperação rápida de desastres
+  Recuperação rápida de desastres depende da capacidade de restaurar serviço e dados após falhas graves, e a cloud favorece isso ao combinar automação com múltiplas regiões e zonas. Em vez de reconstruir infraestrutura física ou depender de um segundo data center próprio, a solução pode ser redistribuída em ambientes já disponíveis no provedor. Isso encurta o tempo de resposta e reduz o esforço estrutural para implementar continuidade. Retomando o mesmo sistema do capítulo, ele pode nascer pequeno e depois ganhar redundância geográfica sem exigir duplicação física comprada pela empresa.
+
+  ## Responsabilidade compartilhada
+  Responsabilidade compartilhada é o modelo em que provedor e cliente respondem por partes diferentes da segurança e da operação. O provedor garante a base do serviço contratado, como disponibilidade da infraestrutura e funcionamento da plataforma sob seu domínio; o cliente continua responsável por configuração, acessos, uso correto e proteção daquilo que administra. Esse ponto corrige a ideia de que cloud elimina responsabilidade técnica. Cloud abstrai camadas, mas não substitui governança, arquitetura nem disciplina operacional.
+</details>
+
+
+### Modelo Hibrido e Multicloud
+- pode ser considerado um modelo de transição 
+- modelo alternativo para rer mais controle de adados e serviços específicos, porém, com as vantagens da nuvem 
+- redução de custos para grande utilização sazonal
+- integraçao de serviços pode ser complexa
+- latência pode ser um grande problema 
+- multicloud: uma empresa que utiliza serviços em clouds diferentes 
+
+
