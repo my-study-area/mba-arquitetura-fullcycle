@@ -1188,3 +1188,218 @@ Vantagens:
 - multicloud: uma empresa que utiliza serviços em clouds diferentes 
 
 
+
+## Cloud Native
+### Introdução
+Resumo sobre o assunto de cloud native 
+
+
+### Entendendo soluções Cloud Native
+- Soluções desenhadas para rodar em ambientes de Cloud Computing
+- São desenhados para tirar vantagens desses ambientes
+- Modulares 
+- Prontas para rodar de forma distribuída
+- Ex:
+  - Docker
+  - Kubernetes, Helm, Istio, Linkerd, Envoy
+  - Apache Kafka
+  - Prometheus
+  - OpenTelemetry
+  - AWS Lambda
+  - ArgoCD (deployment)
+  - Produtos HashiCorp (Vault, Consul, Terraform)
+
+
+
+### CNCF
+- Cloud Native Computing Foundation. Faz parte da Linux Foundation
+- organização sem fins lucrativos
+- 153 projetos e contando
+- Responsável por famosos projetos:
+  - Kubernetes
+  - Prometheus
+  - OTEL
+  - Envoy
+  - Jaeger 
+- Programas de certificação
+  - CKAD (Certified Kubernetes Application Developer)
+  - CKD (Certified Kubernetes Administration)
+  - CKS (Certified Kubernetes Security Specialist)
+  - KCNA (Kubernetes an Cloud Native Associate)
+  - PCA (Prometheus Certified Associate)
+
+
+
+### Tipos de projetos
+- Graduated: projetos maduros
+- Incubating
+- Sandbox
+
+<details>
+  <summary>Anotações da aula</summary>
+
+  #### Leitura de maturidade no ecossistema da CNCF
+  As categorias de projeto da CNCF funcionam como um sinal de maturidade, risco e perfil de adoção. Elas não dizem apenas se uma ferramenta existe, mas em que estágio de confiança ela se encontra dentro do ecossistema cloud native. Para arquitetura de solução, isso importa porque escolher tecnologia não é só comparar funcionalidades: também é decidir quanto risco operacional e evolutivo o contexto suporta.
+
+  #### Graduated
+  Graduated é a categoria de projetos mais maduros dentro da CNCF. São iniciativas que já passaram por uso amplo, estabilidade técnica e validação mais extensa no mercado, o que reduz incerteza para adoção em ambientes críticos. Kubernetes é o exemplo mais evidente: a leitura arquitetural aqui é de menor risco relativo, maior previsibilidade e melhor encaixe para organizações com postura mais conservadora.
+
+  #### Incubating
+  Incubating ocupa o meio do caminho entre experimentação e maturidade consolidada. Esses projetos já demonstram valor real e, em muitos casos, podem ser usados em produção, mas ainda não têm o mesmo nível de validação ampla dos Graduated. A adoção costuma fazer mais sentido para equipes pragmáticas, que aceitam algum risco adicional em troca de acessar capacidades promissoras antes da maturidade máxima.
+
+  #### Sandbox
+  Sandbox reúne projetos novos que a CNCF considera promissores e dignos de acompanhamento. Nessa categoria, a expectativa é de mudança frequente, possível quebra de compatibilidade e evolução ainda instável, o que exige tolerância alta a risco técnico e operacional. Por isso, o perfil típico de adoção é o de early adopters: equipes dispostas a experimentar cedo, inclusive com versões muito iniciais.
+
+  #### Adoção orientada por apetite a risco
+  A categoria do projeto deve ser lida em conjunto com o risco aceitável do cenário. Se o sistema exige previsibilidade, estabilidade operacional e baixa margem para ruptura, a tendência é preferir opções mais maduras; se o objetivo é explorar inovação com maior tolerância a mudança, categorias menos maduras podem ser aceitáveis. Retomando o cenário das tecnologias cloud native já conhecidas, a decisão do arquiteto deixa de ser apenas “qual ferramenta resolve” e passa a ser também “qual estágio de maturidade o contexto suporta”.
+
+  #### Processo de entrada de projetos na CNCF
+  Para um projeto entrar na CNCF, ele precisa ser submetido para avaliação. A fundação, por meio de sua comissão, analisa se faz sentido adotar aquele projeto dentro do ecossistema sob sua curadoria. Quando a entrada é aprovada, o projeto passa a receber um tipo de sustentação que pode incluir mentoria, direcionamento, visibilidade e aproximação com uma comunidade maior de contribuidores.
+
+  #### Suporte institucional e crescimento do projeto
+  Esse suporte muda a trajetória de evolução de um projeto open source. Em vez de depender apenas do esforço isolado de quem criou uma library ou serviço, o projeto passa a ganhar exposição, contribuições e coordenação comunitária em escala maior. A consequência prática é que a CNCF não apenas classifica projetos: ela também ajuda a criar condições para que eles amadureçam.
+
+  #### Evolução entre categorias
+  As categorias não são estáticas. Um projeto pode nascer em Sandbox, evoluir para Incubating e, se ganhar robustez suficiente, chegar a Graduated. Essa progressão representa aumento de confiança, adoção e estabilidade percebida, e serve como trilha de leitura para acompanhar a maturidade de uma tecnologia ao longo do tempo.
+
+  #### Arquivamento de projetos
+  Nem todo projeto evolui continuamente dentro do ecossistema. Alguns acabam sendo arquivados, o que sinaliza que a iniciativa deixou de avançar como esperado e não permanece em andamento ativo. Para tomada de decisão arquitetural, esse ponto é importante porque mostra que a curadoria da CNCF também inclui reconhecer quando uma aposta não se sustentou.
+
+  #### Leitura histórica do ecossistema
+  A evolução do portfólio da CNCF ao longo dos anos mostra um ecossistema em expansão e renovação constante. Houve momentos com maior concentração de projetos em Incubating e, mais adiante, crescimento forte de Sandbox, o que indica investimento contínuo em iniciativas promissoras enquanto parte dos projetos amadurece para categorias superiores. Ler esse movimento ajuda a entender que cloud native não é um catálogo fixo de ferramentas, mas um ecossistema com ciclos de entrada, evolução, consolidação e encerramento.
+</details>
+
+
+
+
+### Questionário
+<details>
+<summary>Anotações da aula</summary>
+
+  #### Qual dos seguintes é um exemplo de dados de log?*
+
+  * [ ] A quantidade de memória livre disponível no sistema
+  * [x] Um registro de erros do sistema
+  * [ ] O número de solicitações recebidas pelo servidor
+  * [ ] O uso atual de CPU do sistema
+  * [ ] O tempo médio de resposta do servidor
+
+  #### Qual é o objetivo do rastreamento distribuído (tracing) na observabilidade?*
+
+  * [x] Rastrear a interação de componentes do sistema em um ambiente distribuído
+  * [ ] Medir a disponibilidade do sistema
+  * [ ] Coletar dados de log em tempo real
+  * [ ] Documentar problemas no sistema para futuras referências
+  * [ ] Detectar problemas de desempenho no sistema
+
+  #### Qual é o benefício da observabilidade em relação à resolução de problemas?*
+
+  * [ ] A observabilidade fornece informações sobre o desempenho do sistema em tempo real
+  * [ ] A observabilidade ajuda a prevenir problemas antes que eles aconteçam.
+  * [x] A observabilidade ajuda a identificar a causa raiz de problemas no sistema.
+  * [ ] A observabilidade pode resolver problemas automaticamente sem intervenção humana.
+  * [ ] A observabilidade permite que os usuários finais do sistema acessem diretamente os dados de log.
+
+  #### Qual é a diferença entre métricas e logs na observabilidade?*
+
+  * [ ] Métricas são dados coletados de interações entre componentes em um ambiente distribuído, enquanto logs são dados sobre a interação de componentes em um ambiente distribuído.
+  * [ ] Métricas são dados estruturados coletados de sistemas e aplicativos, enquanto logs são registros de erros gerados por sistemas e aplicativos.
+  * [x] Métricas são informações sobre o desempenho do sistema, enquanto logs são informações sobre a atividade e eventos relevantes em um sistema ou aplicativo.
+  * [ ] Métricas são informações sobre a disponibilidade do sistema, enquanto logs são informações sobre o comportamento do sistema.
+  * [ ] Métricas são eventos de log em tempo real, enquanto logs são dados estruturados coletados de sistemas e aplicativos.
+
+  #### O que é o Prometheus?*
+
+  * [ ] Uma ferramenta de análise de dados em tempo real.
+  * [ ] Uma ferramenta de rastreamento de chamadas distribuídas.
+  * [ ] Um sistema de gerenciamento de logs em tempo real.
+  * [x] Um sistema de monitoramento e alerta de métricas.
+  * [ ] Um sistema de coleta e armazenamento de logs em tempo real.
+
+  #### Qual é a principal diferença entre o mecanismo de push e pull para coletar métricas no contexto da observabilidade?
+
+  * [ ] O mecanismo de pull é mais escalável que o mecanismo de push, pois permite que o servidor de coleta colete métricas de vários sistemas simultaneamente.
+  * [ ] O mecanismo de push é mais seguro que o mecanismo de pull, pois não expõe o sistema alvo a riscos de segurança.
+  * [ ] O mecanismo de push coleta métricas em tempo real, enquanto o mecanismo de pull coleta métricas em lotes.
+  * [x] No mecanismo de push, o sistema alvo é responsável por enviar as métricas para o servidor de coleta, enquanto no mecanismo de pull, o servidor de coleta é responsável por solicitar as métricas do sistema alvo.
+  * [ ] O mecanismo de push coleta métricas de sistemas remotos, enquanto o mecanismo de pull coleta métricas de sistemas locais.
+
+  #### Qual é o objetivo do OpenTelemetry?*
+
+  * [ ] Melhorar a segurança e privacidade dos dados coletados pelos aplicativos.
+  * [ ] Simplificar o processo de análise de logs em tempo real.
+  * [x] Padronizar a coleta de dados de telemetria em ambientes distribuídos.
+  * [ ] Facilitar a coleta de métricas de sistemas legados.
+  * [ ] Fornecer uma plataforma de análise de dados para aplicativos em nuvem.
+
+  #### O que é um ambiente on-premise?*
+
+  * [ ] Um ambiente de computação que utiliza recursos exclusivamente de um provedor de serviços em nuvem.
+  * [ ] Um ambiente de computação distribuído que utiliza recursos de hardware em uma variedade de locais geográficos.
+  * [x] Um ambiente de computação local onde os recursos são gerenciados internamente pela organização.
+  * [ ] Um ambiente de computação em nuvem onde os recursos são gerenciados por um provedor de serviços.
+  * [ ] Um ambiente de computação que utiliza recursos tanto de um provedor de serviços em nuvem quanto recursos locais.
+
+  #### O que é um ambiente de computação em nuvem pública?*
+
+  * [ ] Um ambiente de computação distribuído que utiliza recursos de hardware em uma variedade de locais geográficos.
+  * [x] Um ambiente de computação em nuvem que utiliza recursos exclusivamente de um provedor de serviços em nuvem.
+  * [ ] Um ambiente de computação local onde os recursos são gerenciados internamente pela organização.
+  * [ ] Um ambiente de computação em nuvem que é compartilhado entre várias organizações.
+  * [ ] Um ambiente de computação que utiliza recursos tanto de um provedor de serviços em nuvem quanto recursos locais.
+
+  #### Qual é uma das principais "desvantagens" do modelo on-premise em relação ao modelo de computação em nuvem?
+
+  * [ ] Menor controle sobre os recursos de hardware.
+  * [x] Maior custo inicial para adquirir e implantar os recursos de infraestrutura.
+  * [ ] Maior dependência de terceiros para a manutenção e atualização dos sistemas.
+  * [ ] Maior risco de perda de dados devido a problemas de segurança.
+
+  #### O que é a CNCF?*
+
+  * [ ] Um grupo de pesquisa acadêmica que estuda os desafios de escalar aplicativos em ambientes distribuídos.
+  * [ ] Uma empresa que fornece serviços de computação em nuvem para empresas de médio e grande porte.
+  * [x] Uma organização sem fins lucrativos que promove a adoção de tecnologias de código aberto para aplicativos nativos da nuvem.
+  * [ ] Um consórcio de empresas que desenvolve e mantém software proprietário para aplicativos nativos da nuvem.
+  * [ ] Uma rede de empresas que fornecem serviços de infraestrutura para aplicativos de computação em nuvem.
+
+  #### Qual é a importância da CNCF para a adoção de tecnologias de nuvem?*
+
+  * [ ] A CNCF fornece uma plataforma de nuvem proprietária que é mais segura e escalável do que outras plataformas de nuvem.
+  * [ ] A CNCF fornece suporte para empresas que desejam migrar seus aplicativos para a nuvem.
+  * [ ] A CNCF desenvolve e mantém software proprietário que é essencial para aplicativos de nuvem.
+  * [ ] A CNCF fornece serviços de nuvem que são mais baratos do que outras plataformas de nuvem no mercado.
+  * [x] A CNCF promove a padronização de tecnologias de nuvem, o que aumenta a interoperabilidade entre as plataformas de nuvem.
+
+  #### Quais são os quatro estágios de projetos da CNCF?*
+
+  * [ ] Experimental, Development and Production.
+  * [ ] Concept, Pilot Project and Implementation.
+  * [x] Graduated, Incubating, Sandbox, and Archived.
+  * [ ] Prototyping, Testing and Implementation.
+  * [ ] Pre-Alpha, Alpha and Beta.
+
+  #### Qual é a principal diferença entre os estágios de Graduated e Incubating da CNCF?
+
+  * [ ] Os projetos no estágio de Incubating têm mais recursos financeiros e técnicos do que os projetos no estágio de Graduated.
+  * [ ] Os projetos no estágio de Incubating são exclusivamente focados em tecnologias de infraestrutura de nuvem, enquanto os projetos no estágio de Graduated podem abranger uma ampla variedade de tecnologias de código aberto.
+  * [ ] Os projetos no estágio de Graduated são mais inovadores e experimentais do que os projetos no estágio de Incubating.
+  * [x] Os projetos no estágio de Graduated são considerados mais maduros e têm uma base de usuários maior do que os projetos no estágio de Incubating.
+  * [ ] Os projetos no estágio de Graduated são desenvolvidos e mantidos exclusivamente pela CNCF, enquanto os projetos no estágio de Incubating são desenvolvidos e mantidos por uma comunidade mais ampla de desenvolvedores.
+
+  #### Qual é o processo para iniciar um novo projeto junto à CNCF?*
+
+  * [ ] Os projetos são iniciados através de uma votação dos membros atuais da CNCF.
+  * [ ] Os projetos só podem ser iniciados por membros atuais da CNCF ou empresas patrocinadoras.
+  * [ ] Qualquer pessoa pode iniciar um projeto junto à CNCF, basta enviar um e-mail para a equipe de suporte técnico.
+  * [x] Qualquer pessoa pode submeter uma proposta de projeto para a CNCF, que será avaliada por um comitê técnico antes de ser aprovada ou rejeitada.
+  * [ ] É necessário ser uma empresa parceira da CNCF para iniciar um novo projeto.
+
+</details>
+
+
+
+### Slides
+https://mbafullcycle.s3.amazonaws.com/fundamentos-arquitetura-de-solucao/cloud_native.pdf
+
+
