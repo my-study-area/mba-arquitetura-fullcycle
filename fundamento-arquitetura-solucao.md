@@ -1403,3 +1403,145 @@ Resumo sobre o assunto de cloud native
 https://mbafullcycle.s3.amazonaws.com/fundamentos-arquitetura-de-solucao/cloud_native.pdf
 
 
+
+## Solution Architecture Document
+### Introdução ao SAD
+
+
+
+### Visão geral sobre o SAD
+- documento que descreve a arquitetura de uma solução 
+- Trata-se normalmente de:
+  - componentes 
+  - módulos 
+  - interfaces 
+  - fluxo de dados
+- leva em consideração o contexto do projeto 
+- é gerado na fase de planejamento do projeto 
+
+<details>
+  <summary>Anotações da aula</summary>
+
+  #### Definição prática do documento
+  O Solution Architecture Document descreve a arquitetura da solução em um formato que orienta entendimento, decisão e execução. Retomando o SAD já definido anteriormente, o avanço aqui é enxergá-lo como um artefato que nasce cedo e pode começar a ser construído antes mesmo da contratação final. Isso acontece porque parte da arquitetura precisa ser explicitada para sustentar negociação, reduzir ambiguidade e permitir avaliação de viabilidade. O documento deixa de ser apenas técnico quando passa a apoiar orçamento, aprovação e governança.
+
+  #### Componentes e módulos
+  Componentes são os blocos tecnológicos que compõem a solução, como RabbitMQ, Apache Kafka, SQL Server ou PostgreSQL. Módulos são recortes funcionais da própria solução, como checkout, API gateway ou área administrativa. A distinção importa porque um componente responde à pergunta “com o que a solução é construída”, enquanto um módulo responde “como a solução é organizada do ponto de vista funcional”. Misturar os dois níveis gera documentação confusa e dificulta tanto a implementação quanto a comunicação com stakeholders.
+
+  #### Interfaces entre sistemas
+  Interfaces, no contexto do SAD, são os pontos de comunicação entre sistemas ou partes da solução. Elas descrevem como uma integração acontece, quais sistemas trocam informação e por onde essa troca ocorre, sem se limitar à interface gráfica do usuário. Mockups podem existir depois, quando a implementação exigir detalhamento visual, mas isso é outro tipo de artefato. No SAD, a interface interessa principalmente como contrato de interação entre partes da solução.
+
+  #### Fluxos de dados em áreas críticas
+  Fluxo de dados é a sequência pela qual uma informação percorre a solução entre módulos, serviços e integrações. Retomando o cenário de checkout, o registro pode sair do carrinho, passar pela API gateway, seguir para serviços de confirmação e atualizar estoque; esse encadeamento revela dependências, pontos de falha e impacto operacional. Não é necessário mapear 100% dos fluxos com o mesmo nível de detalhe. O foco deve ficar nos trechos críticos, onde erro, custo ou ambiguidade têm maior impacto.
+
+  #### Diagramas como instrumento de clareza
+  Diagramas, já referenciados anteriormente como parte do que importa documentar, ganham aqui uma função operacional: tornar visíveis componentes, módulos, interfaces e fluxos. Eles reduzem esforço de interpretação porque mostram relações que seriam mais difíceis de entender apenas em texto corrido. Em especial nos fluxos críticos, um diagrama ajuda a localizar gargalos, dependências externas e responsabilidades entre partes da solução. O valor não está no desenho em si, mas na clareza que ele produz.
+
+  #### Adaptação ao contexto
+  Dois projetos com objetivo semelhante podem exigir SADs diferentes porque organização, cultura, restrições e limitações mudam de um contexto para outro. Clareza do documento não significa padronização cega; significa registrar o que aquela empresa precisa entender para decidir e executar com segurança. Essa adaptação é parte do trabalho arquitetural, porque a solução precisa caber na estrutura real da organização, e não em um modelo idealizado. Um bom documento é sensível ao contexto sem perder precisão.
+
+  #### Quando o documento nasce no ciclo do projeto
+  O SAD costuma ser consolidado na fase de planejamento, quando a execução já está para começar. Mesmo assim, partes dele frequentemente surgem antes, durante a negociação, porque o cliente precisa de base técnica para aprovar investimento, comparar alternativas ou validar escopo. Isso altera a função do documento: ele não apenas orienta a entrega futura, mas também viabiliza a decisão de contratar. Em consultoria, essa antecipação é especialmente comum.
+
+  #### Prova de conceito para viabilizar orçamento
+  Quando a solução depende de tecnologia experimental, alto grau de incerteza ou algo ainda não comprovado, o orçamento não pode ser tratado como simples estimativa comercial. Nesses casos, a prova de conceito funciona como um pré-projeto pago: a equipe investiga tecnologias, avalia fornecedores, testa hipóteses e produz evidência suficiente para estimar custo e viabilidade. O SAD participa desse processo ao registrar a arquitetura proposta e os limites do que foi validado. Sem essa etapa, o orçamento vira aposta em vez de decisão informada.
+
+  #### Negociação comercial e cláusula go/no-go
+  Em negociações desse tipo, é comum cobrar uma fee para executar a prova de conceito e só depois apresentar o orçamento final do projeto. A cláusula go/no-go define o que acontece após essa etapa: se o cliente seguir adiante, o valor pago pode ser abatido do contrato final; se não seguir, ele recebe a documentação produzida e pode usar esse insumo em novas cotações. Esse mecanismo distribui risco de forma mais explícita entre fornecedor e cliente. O SAD, nesse contexto, funciona como evidência do trabalho realizado e como ativo transferível.
+
+  #### Clareza, governança e múltiplos envolvidos
+  O documento precisa dar clareza para quem gerencia, desenvolve, aprova orçamento e controla operação ou governança. Retomando a ideia de múltiplos stakeholders já estabelecida, o ponto novo aqui é que a complexidade do SAD cresce junto com a complexidade organizacional. Em empresas maiores, mais regras e mais áreas exigem documentação mais disciplinada para evitar caos decisório. Documentação, nesse cenário, não é burocracia gratuita; é mecanismo de coordenação e controle.
+</details>
+
+
+### Introdução
+- nem todo SAD possui a mesma estrutura 
+- documentamos o que realmente importa 
+- quanto maior o risco do projeto, maior a documentação 
+
+Quais tópicos normalmente são tratados:
+- introdução 
+  - proposito do documento 
+  - escopo da solução 
+  - restrições 
+
+
+
+### Visão geral da arquitetura
+Quais tópicos normalmente são tratados:
+- visão geral da arquitetura
+  - descritivo com principais pontos
+  - diagrama de alto nível 
+  - principais componentes 
+  - diagrama de fluxo 
+
+
+
+### Requisitos funcionais e não funcionais
+Quais tópicos normalmente são tratados:
+- requisitos 
+  - funcionais 
+    - recursos, funcionalidades, features que agregam valor ao negócio
+  - não funcionais 
+    - Ex: performance, escalabilidade, segurança, disponibilidade + cross-cutting 
+
+
+
+### Detalhamento da arquitetura
+Quais tópicos normalmente são tratados:
+- design da arquitetura 
+  - diagramas detalhados bem como sua descrição 
+  - tecnologia a serem utilizadas 
+  - integração entre sistemas 
+
+
+
+### Implementação
+Quais tópicos normalmente são tratados:
+- implementação
+  - metodologia de desenvolvimento e ferramentas 
+  - processos de deployment e infraestrutura 
+  - processos de teste e qualidade 
+
+
+
+### Operação e gestão de mudanças
+Quais tópicos normalmente são tratados:
+- operação e manutenção 
+  - monitoramento 
+  - processos de manutenção 
+  - disaster recovery
+  - processo de gerenciamento de mudançãs 
+
+
+
+### Recuperação de desastres
+Quais tópicos normalmente são tratados:
+- Riscos e estratégias de mitigação 
+  - riscos potenciais 
+  - riscos de grande impacto 
+  - planos de contigência 
+
+
+
+### Tecnologias, custos e pessoal
+Quais tópicos normalmente são tratados:
+- custos, tecnologia e pessoal 
+  - estimativa de custos para implementação 
+  - recomendação de equipes e pessoal 
+- próximos passos 
+  - sugestão de ordem de execução 
+  - observações gerais 
+
+
+
+### Slides
+https://mbafullcycle.s3.amazonaws.com/fundamentos-arquitetura-de-solucao/SAD.pdf
+
+
+### Template SAD
+[Template](./anexos/Templates-SystemDesignDocument.zip)
+
+
+### Questionário
+
